@@ -105,7 +105,7 @@ export const mediaHandlers = {
         const form = new FormData();
         form.append('file', Buffer.from(fileRes.data), {
           filename: filename,
-          contentType: fileRes.headers['content-type'] || 'application/octet-stream'
+          contentType: String(fileRes.headers['content-type'] || 'application/octet-stream')
         });
         // Append additional fields if provided
         if (params.title) form.append('title', params.title);

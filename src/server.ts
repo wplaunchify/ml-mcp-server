@@ -65,7 +65,14 @@ const server = new McpServer({
 
 // Register each tool from our tools list with its corresponding handler
 let registeredCount = 0;
+const registeredNames = new Set<string>();
 for (const tool of allTools) {
+    // A tool can be listed by more than one group (e.g. fmcp_get_site_context). Newer MCP SDKs throw on a
+    // second registration, which stopped the server from starting. Register each name once.
+    if (registeredNames.has(tool.name)) {
+        continue;
+    }
+    registeredNames.add(tool.name);
     const handler = toolHandlers[tool.name as keyof typeof toolHandlers];
     if (!handler) {
         console.error(`⚠️  No handler for tool: ${tool.name}`);
@@ -96,7 +103,7 @@ for (const tool of allTools) {
     };
     
     const zodSchema = z.object(tool.inputSchema.properties as z.ZodRawShape); 
-    server.tool(tool.name, zodSchema.shape, wrappedHandler);
+    (server as any).tool(tool.name, zodSchema.shape, wrappedHandler);
     registeredCount++;
 }
 

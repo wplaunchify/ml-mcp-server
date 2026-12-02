@@ -250,7 +250,7 @@ Params: ${JSON.stringify(requestData, null, 2)}
         flatParams.append('action', params.action);
         
         Object.keys(params.request).forEach(key => {
-          const value = params.request[key];
+          const value = (params.request as any)[key];
           if (typeof value === 'object' && value !== null) {
             // Handle nested objects like fields
             Object.keys(value).forEach(subKey => {

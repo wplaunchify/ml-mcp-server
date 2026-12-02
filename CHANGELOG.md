@@ -10,6 +10,11 @@ All notable changes to the `@wplaunchify/ml-mcp-server` package will be document
 - **Styled HTML on post edits.** `fc_update_post` takes `use_html5_bypass` / `bypass_sanitization`, the same as `fc_create_post`, so edits keep their inline styling. FluentCommunity's own editor still strips styling when a post is saved there.
 - **`fcrm_update_campaign` is listed.** The handler already existed but the tool was not offered. It edits a campaign or an automation email (use `steps[].email.id` from `fcrm_get_automation`).
 
+
+### Fixed
+
+- **The server would not start with current MCP SDK versions.** `fmcp_get_site_context` is listed by two tool groups, and newer SDKs throw "Tool … is already registered", so a fresh install crashed on start. Each tool name is now registered once.
+- Three TypeScript errors that stopped `npm run build` with current dependency versions (no behaviour change).
 ---
 
 ## [2.7.19] - 2026-06-15
