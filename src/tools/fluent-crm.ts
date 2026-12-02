@@ -89,6 +89,13 @@ const createCampaignSchema = z.object({
 });
 
 const campaignIdSchema = z.object({ id: z.number() });
+const updateCampaignSchema = z.object({
+  id: z.number().describe('Campaign ID, or the automation email ID (steps[].email.id from fcrm_get_automation)'),
+  title: z.string().optional().describe('Campaign title'),
+  subject: z.string().optional().describe('Email subject'),
+  email_pre_header: z.string().optional().describe('Preview text shown after the subject'),
+  email_body: z.string().optional().describe('Email body (HTML)')
+});
 
 const campaignLinksSchema = z.object({
   id: z.number(),
@@ -376,6 +383,11 @@ export const fluentCRMTools: Tool[] = [
     name: 'fcrm_get_campaign',
     description: 'Get a specific FluentCRM campaign by ID',
     inputSchema: { type: 'object' as const, properties: campaignIdSchema.shape }
+  },
+  {
+    name: 'fcrm_update_campaign',
+    description: 'Update a FluentCRM email campaign, or an automation email: use id = steps[].email.id from fcrm_get_automation. Send only the fields to change.',
+    inputSchema: { type: 'object' as const, properties: updateCampaignSchema.shape }
   },
   {
     name: 'fcrm_get_campaign_stats',

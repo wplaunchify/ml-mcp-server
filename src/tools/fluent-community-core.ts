@@ -32,7 +32,8 @@ const createPostSchema = z.object({
   status: z.enum(['published', 'draft', 'pending']).optional().default('published').describe('Post status'),
   privacy: z.enum(['public', 'private', 'friends']).optional().default('public').describe('Post privacy setting'),
   use_html5_bypass: z.boolean().optional().describe('Enable HTML5 bypass mode for full HTML/CSS/iframe support'),
-  bypass_sanitization: z.boolean().optional().describe('Alias for use_html5_bypass')
+  bypass_sanitization: z.boolean().optional().describe('Alias for use_html5_bypass'),
+  topic_ids: z.array(z.number()).optional().describe('FluentCommunity topic IDs for this post (from fc_list_topics). On update, replaces the post\'s topics; omit to leave them unchanged.')
 });
 
 const updatePostSchema = z.object({
@@ -40,7 +41,10 @@ const updatePostSchema = z.object({
   title: z.string().optional().describe('Post title'),
   message: z.string().optional().describe('Post content/message'),
   status: z.enum(['published', 'draft', 'pending', 'archived']).optional().describe('Post status'),
-  privacy: z.enum(['public', 'private', 'friends']).optional().describe('Post privacy setting')
+  privacy: z.enum(['public', 'private', 'friends']).optional().describe('Post privacy setting'),
+  use_html5_bypass: z.boolean().optional().describe('Keep inline-styled HTML on update (same as fc_create_post). Note: saving the post later in FluentCommunity\'s own editor strips styling.'),
+  bypass_sanitization: z.boolean().optional().describe('Alias for use_html5_bypass'),
+  topic_ids: z.array(z.number()).optional().describe('FluentCommunity topic IDs for this post (from fc_list_topics). On update, replaces the post\'s topics; omit to leave them unchanged.')
 });
 
 const deletePostSchema = z.object({
@@ -450,6 +454,7 @@ export const fluentCommunityCoreHandlers = {
       if (args.title) postData.title = args.title;
       if (args.use_html5_bypass) postData.use_html5_bypass = args.use_html5_bypass;
       if (args.bypass_sanitization) postData.bypass_sanitization = args.bypass_sanitization;
+      if (Array.isArray(args.topic_ids)) postData.topic_ids = args.topic_ids;
       const response = await makeWordPressRequest('POST', 'fc-manager/v1/posts', postData);
       return { toolResult: { content: [{ type: 'text', text: JSON.stringify(response, null, 2) }] } };
     } catch (error: any) {
